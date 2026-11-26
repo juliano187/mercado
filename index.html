@@ -42,9 +42,8 @@
         .loja-header { text-align: center; margin-bottom: 10px; }
         .loja-header h1 { color: var(--accent); font-size: 2.2rem; margin: 0; text-shadow: 2px 2px 0px #fff; }
 
-        /* Estilo do botão de instalação */
         .btn-instalar-app {
-            display: none; /* Fica oculto por padrão até o navegador permitir */
+            display: none;
             background: var(--secondary);
             color: white;
             width: 100%;
@@ -109,34 +108,88 @@
         .row-money { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .row-money label { font-weight: bold; color: #444; font-size: 0.9rem; }
         .row-money span { font-size: 1.3rem; font-weight: bold; color: #2d3436; }
-        .input-money { width: 100px; text-align: right; border: 2px solid var(--secondary); padding: 8px; border-radius: 8px; font-size: 1rem; font-weight: bold; }
+        .input-money { width: 110px; text-align: right; border: 2px solid var(--secondary); padding: 8px; border-radius: 8px; font-size: 1rem; font-weight: bold; }
         
-        .btn-card {
-            background: var(--card-blue); color: white; width: 100%; padding: 12px; margin-top: 10px;
+        .payment-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+        .btn-cash {
+            background: var(--secondary); color: white; width: 100%; padding: 12px;
             border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s;
         }
-        .btn-card:disabled { background: #bdc3c7; cursor: not-allowed; }
+
+        .btn-card {
+            background: var(--card-blue); color: white; width: 100%; padding: 12px;
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .btn-card:disabled, .btn-cash:disabled { background: #bdc3c7; cursor: not-allowed; }
 
         .btn-clear { background: var(--primary); color: white; width: 100%; padding: 15px; margin-top: 20px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
         
-        #status-cartao { font-size: 0.85rem; text-align: center; margin-top: 8px; font-weight: bold; min-height: 1.2rem; }
+        #status-cartao { font-size: 0.85rem; text-align: center; margin-top: 10px; font-weight: bold; min-height: 1.2rem; }
+
+        /* Comprovante Simulado */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .modal-backdrop.active { display: flex; }
+
+        .comprovante-box {
+            background: #fffdf7;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+            border: 2px dashed #cbd5e1;
+            font-family: 'Courier New', Courier, monospace;
+            color: #2d3436;
+        }
+
+        .comprovante-header { text-align: center; border-bottom: 1px dashed #95a5a6; padding-bottom: 10px; margin-bottom: 12px; }
+        .comprovante-header h3 { margin: 0; font-size: 1.15rem; }
+        .comprovante-meta { font-size: 0.78rem; color: #636e72; margin-top: 4px; }
+
+        .comprovante-itens { list-style: none; padding: 0; margin: 0 0 12px 0; border-bottom: 1px dashed #95a5a6; padding-bottom: 10px; }
+        .comprovante-itens li { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
+
+        .comprovante-resumo { font-size: 0.9rem; }
+        .comprovante-linha { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .comprovante-total { font-weight: bold; font-size: 1.05rem; border-top: 1px solid #2d3436; padding-top: 6px; margin-top: 6px; }
+
+        .comprovante-footer { text-align: center; font-size: 0.78rem; color: #636e72; margin-top: 12px; }
+
+        .modal-actions { display: flex; gap: 10px; margin-top: 15px; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .btn-fechar-comp { flex: 1; background: var(--primary); color: white; border: none; padding: 11px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .btn-imprimir-comp { background: #ecf0f1; color: #2d3436; border: none; padding: 11px 14px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+
+        @media print {
+            body > *:not(#modal-comprovante) { display: none !important; }
+            #modal-comprovante { position: static; background: none; padding: 0; display: block !important; }
+            .modal-actions { display: none !important; }
+            .comprovante-box { box-shadow: none; max-width: 100%; }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Cabeçalho / Menu -->
     <div class="loja-header">
         <h1>🍓 Mercado da Júlia 🛒</h1>
     </div>
 
-    <!-- Botão de Instalação (Fica logo abaixo do menu e só aparece se não estiver instalado) -->
     <button id="btn-instalar-app" class="btn-instalar-app">📱 Instalar Mercado da Júlia</button>
 
     <div class="card">
         <h2>📦 Abastecer Prateleiras</h2>
         <div class="grid-input">
             <input type="text" id="reg-nome" placeholder="Produto">
-            <input type="number" id="reg-preco" placeholder="Preço R$">
+            <input type="number" id="reg-preco" step="0.01" min="0" placeholder="Preço R$">
         </div>
         <button class="btn-save" onclick="cadastrarNoEstoque()">Colocar na Vitrine +</button>
         <div class="shelf" id="prateleira"></div>
@@ -155,22 +208,62 @@
             </div>
             <div class="row-money">
                 <label>RECEBIDO:</label>
-                <input type="number" id="pago" class="input-money" placeholder="0.00" oninput="calcularTroco()">
+                <input type="number" id="pago" class="input-money" step="0.01" min="0" placeholder="0.00" oninput="calcularTroco()">
             </div>
             <div class="row-money" style="border-top: 1px solid #ddd; padding-top: 10px; margin-top: 10px;">
                 <label>TROCO:</label>
                 <span id="troco-valor" style="color: var(--danger)">R$ 0.00</span>
             </div>
 
-            <button id="btn-cartao" class="btn-card" onclick="pagarComCartao()">💳 Pagar com Cartão</button>
+            <div class="payment-actions">
+                <button id="btn-dinheiro" class="btn-cash" onclick="pagarComDinheiro()">💵 Pagar em Dinheiro</button>
+                <button id="btn-cartao" class="btn-card" onclick="pagarComCartao()">💳 Pagar com Cartão</button>
+            </div>
             <div id="status-cartao"></div>
         </div>
 
         <button class="btn-clear" onclick="novaVenda()">Próximo Cliente 🛍️</button>
     </div>
 
+    <!-- Modal Comprovante Simulado -->
+    <div id="modal-comprovante" class="modal-backdrop" onclick="fecharComprovante(event)">
+        <div class="comprovante-box" onclick="event.stopPropagation()">
+            <div class="comprovante-header">
+                <h3>🍓 MERCADO DA JÚLIA 🛒</h3>
+                <div>COMPROVANTE DE PAGAMENTO</div>
+                <div class="comprovante-meta" id="comp-data"></div>
+                <div class="comprovante-meta" id="comp-metodo"></div>
+            </div>
+
+            <ul class="comprovante-itens" id="comp-itens"></ul>
+
+            <div class="comprovante-resumo">
+                <div class="comprovante-linha comprovante-total">
+                    <span>TOTAL PAGO:</span>
+                    <span id="comp-total">R$ 0.00</span>
+                </div>
+                <div class="comprovante-linha">
+                    <span>VALOR RECEBIDO:</span>
+                    <span id="comp-recebido">R$ 0.00</span>
+                </div>
+                <div class="comprovante-linha">
+                    <span>TROCO:</span>
+                    <span id="comp-troco">R$ 0.00</span>
+                </div>
+            </div>
+
+            <div class="comprovante-footer">
+                Obrigado pela preferência! Volte sempre 😊
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-imprimir-comp" onclick="window.print()">🖨️</button>
+                <button class="btn-fechar-comp" onclick="fecharComprovante()">Fechar Comprovante</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Registro do Service Worker para PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js')
@@ -179,7 +272,6 @@
             });
         }
 
-        // Lógica do Botão de Instalação PWA
         let deferredPrompt;
         const btnInstalarApp = document.getElementById('btn-instalar-app');
 
@@ -187,7 +279,7 @@
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
-                btnInstalarApp.style.display = 'block'; // Mostra o botão logo abaixo do menu
+                btnInstalarApp.style.display = 'block';
             });
         }
 
@@ -208,6 +300,7 @@
         });
 
         let totalGeral = 0;
+        let itensCarrinho = [];
 
         function tocarBeep() {
             try {
@@ -229,32 +322,98 @@
             }
         }
 
+        function limparCarrinhoSemConfirmacao() {
+            document.getElementById('carrinho-corpo').innerHTML = '';
+            document.getElementById('pago').value = '';
+            totalGeral = 0;
+            itensCarrinho = [];
+            document.getElementById('total-venda').innerText = 'R$ 0.00';
+            document.getElementById('troco-valor').innerText = 'R$ 0.00';
+            document.getElementById('troco-valor').style.color = '#d63031';
+        }
+
+        function gerarComprovante(metodo, valorPago, troco) {
+            const agora = new Date();
+            document.getElementById('comp-data').innerText = `Data: ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR')}`;
+            document.getElementById('comp-metodo').innerText = `Forma de pagamento: ${metodo}`;
+
+            const lista = document.getElementById('comp-itens');
+            lista.innerHTML = itensCarrinho.map(item => `
+                <li>
+                    <span>${item.nome}</span>
+                    <span>R$ ${item.preco.toFixed(2)}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('comp-total').innerText = `R$ ${totalGeral.toFixed(2)}`;
+            document.getElementById('comp-recebido').innerText = `R$ ${valorPago.toFixed(2)}`;
+            document.getElementById('comp-troco').innerText = `R$ ${troco.toFixed(2)}`;
+
+            document.getElementById('modal-comprovante').classList.add('active');
+        }
+
+        function fecharComprovante(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('modal-comprovante').classList.remove('active');
+        }
+
+        function concluirVenda(metodo, valorPago) {
+            const troco = Math.max(0, valorPago - totalGeral);
+            tocarBeep();
+            gerarComprovante(metodo, valorPago, troco);
+            limparCarrinhoSemConfirmacao();
+        }
+
+        function pagarComDinheiro() {
+            if (totalGeral <= 0) {
+                alert("Júlia, o carrinho está vazio! 🛒");
+                return;
+            }
+
+            const pagoInput = parseFloat(document.getElementById('pago').value);
+            const valorPago = isNaN(pagoInput) ? totalGeral : pagoInput;
+
+            if (valorPago < totalGeral) {
+                alert("O valor recebido é menor que o total da compra! 💵");
+                return;
+            }
+
+            concluirVenda("Dinheiro 💵", valorPago);
+            const status = document.getElementById('status-cartao');
+            status.innerText = "Pagamento em dinheiro registrado e carrinho limpo!";
+            status.style.color = "var(--secondary)";
+            setTimeout(() => { status.innerText = ""; }, 3500);
+        }
+
         function pagarComCartao() {
             if (totalGeral <= 0) {
                 alert("Júlia, o carrinho está vazio! 🛒");
                 return;
             }
 
-            const btn = document.getElementById('btn-cartao');
+            const btnCartao = document.getElementById('btn-cartao');
+            const btnDinheiro = document.getElementById('btn-dinheiro');
             const status = document.getElementById('status-cartao');
 
-            btn.disabled = true;
-            btn.innerText = "⏳ Processando...";
+            btnCartao.disabled = true;
+            btnDinheiro.disabled = true;
+            btnCartao.innerText = "⏳ Processando...";
             status.innerText = "Aproxime o cartão na maquininha...";
             status.style.color = "#7f8c8d";
 
             setTimeout(() => {
-                tocarBeep(); 
-                
-                btn.innerText = "✅ Aprovado!";
-                btn.style.background = "var(--secondary)";
-                status.innerText = "Pagamento concluído com sucesso!";
+                btnCartao.innerText = "✅ Aprovado!";
+                btnCartao.style.background = "var(--secondary)";
+                status.innerText = "Pagamento aprovado! Comprovante gerado e carrinho limpo.";
                 status.style.color = "var(--secondary)";
 
+                concluirVenda("Cartão 💳", totalGeral);
+
                 setTimeout(() => {
-                    btn.disabled = false;
-                    btn.innerText = "💳 Pagar com Cartão";
-                    btn.style.background = "var(--card-blue)";
+                    btnCartao.disabled = false;
+                    btnDinheiro.disabled = false;
+                    btnCartao.innerText = "💳 Pagar com Cartão";
+                    btnCartao.style.background = "var(--card-blue)";
                     status.innerText = "";
                 }, 3000);
 
@@ -278,7 +437,7 @@
             
             container.innerHTML = `
                 <button class="remove-prod" onclick="this.parentElement.remove()">X</button>
-                <div class="product-btn" onclick="adicionarAoCarrinho('${nome}', ${preco})">
+                <div class="product-btn" onclick="adicionarAoCarrinho('${nome.replace(/'/g, "\\'")}', ${preco})">
                     <strong>${nome}</strong>
                     <span style="color:var(--secondary)">R$ ${preco.toFixed(2)}</span>
                 </div>
@@ -289,17 +448,21 @@
         }
 
         function adicionarAoCarrinho(nome, preco) {
+            const itemId = Date.now() + Math.random();
+            itensCarrinho.push({ id: itemId, nome, preco });
+
             const corpo = document.getElementById('carrinho-corpo');
             const row = corpo.insertRow();
             row.innerHTML = `
-                <td onclick="removerItemCarrinho(this, ${preco})" class="btn-del-item">✕</td>
+                <td onclick="removerItemCarrinho(this, ${preco}, ${itemId})" class="btn-del-item">✕</td>
                 <td style="width: 60%"><strong>${nome}</strong></td>
                 <td style="width: 40%; text-align: right;">R$ ${preco.toFixed(2)}</td>
             `;
             atualizarTotal(preco);
         }
 
-        function removerItemCarrinho(celula, preco) {
+        function removerItemCarrinho(celula, preco, itemId) {
+            itensCarrinho = itensCarrinho.filter(item => item.id !== itemId);
             celula.parentElement.remove();
             atualizarTotal(-preco);
         }
@@ -326,12 +489,13 @@
         }
 
         function novaVenda() {
-            if(confirm("Deseja limpar o cupom para o próximo cliente?")) {
-                document.getElementById('carrinho-corpo').innerHTML = '';
-                document.getElementById('pago').value = '';
-                totalGeral = 0;
-                document.getElementById('total-venda').innerText = 'R$ 0.00';
-                document.getElementById('troco-valor').innerText = 'R$ 0.00';
+            if (totalGeral === 0 && itensCarrinho.length === 0) {
+                limparCarrinhoSemConfirmacao();
+                document.getElementById('status-cartao').innerText = '';
+                return;
+            }
+            if (confirm("Deseja limpar o cupom para o próximo cliente?")) {
+                limparCarrinhoSemConfirmacao();
                 document.getElementById('status-cartao').innerText = '';
             }
         }
