@@ -17,7 +17,7 @@
     <meta name="apple-mobile-web-app-title" content="Mercadinho">
     <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/192/shopping-cart.png">
     
-    <link rel="icon" href="https://fav.farm/🇧🇷" />
+    <link rel="icon" href="https://fav.farm/🛒" />
 
     <style>
         :root {
@@ -37,6 +37,85 @@
             display: flex; 
             flex-direction: column; 
             align-items: center; 
+        }
+
+        /* Tela de Carregamento / Splash Logo */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #fff0f6 0%, #f3f0ff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #splash-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-logo-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 26px 32px;
+            box-shadow: 0 14px 35px rgba(108, 92, 231, 0.16);
+            border: 3px solid #ffe3ee;
+            text-align: center;
+            animation: splashPulse 1.3s ease-in-out infinite;
+        }
+
+        .splash-flag {
+            width: 96px;
+            height: 66px;
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+            margin: 0 auto 10px auto;
+            display: block;
+        }
+
+        .splash-title {
+            margin: 0;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .splash-sub {
+            margin-top: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .splash-loader-bar {
+            width: 190px;
+            height: 7px;
+            background: #e9ecef;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 22px;
+        }
+
+        .splash-loader-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #009c3b, #ffdf00, #002776);
+            border-radius: 999px;
+            animation: splashProgress 1.2s ease forwards;
+        }
+
+        @keyframes splashPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        @keyframes splashProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
         }
 
         .loja-header { text-align: center; margin-bottom: 10px; }
@@ -179,6 +258,23 @@
 </head>
 <body>
 
+    <!-- Tela de Carregamento Inicial -->
+    <div id="splash-screen" aria-hidden="true">
+        <div class="splash-logo-card">
+            <svg class="splash-flag" viewBox="0 0 72 50" xmlns="http://www.w3.org/2000/svg" aria-label="Bandeira do Brasil">
+                <rect width="72" height="50" fill="#009c3b" />
+                <polygon points="36,6 65,25 36,44 7,25" fill="#ffdf00" />
+                <circle cx="36" cy="25" r="10.5" fill="#002776" />
+                <path d="M 26 23.5 Q 36 20 46.2 26.5" stroke="#ffffff" stroke-width="2.1" fill="none" stroke-linecap="round" />
+            </svg>
+            <p class="splash-title">Mercado da Júlia</p>
+            <div class="splash-sub">Abrindo as prateleiras...</div>
+        </div>
+        <div class="splash-loader-bar">
+            <div class="splash-loader-fill"></div>
+        </div>
+    </div>
+
     <div class="loja-header">
         <h1>🍓 Mercado da Júlia 🛒</h1>
     </div>
@@ -264,6 +360,16 @@
     </div>
 
     <script>
+        // Esconde a tela de carregamento após o carregamento completo
+        window.addEventListener('load', () => {
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+                setTimeout(() => {
+                    splash.classList.add('hide');
+                }, 1250);
+            }
+        });
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js')
